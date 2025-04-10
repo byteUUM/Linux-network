@@ -1,6 +1,5 @@
 .PHONY:all
-all:
-	client server
+all:client server
 client:client.cc
 	g++ -o $@ $^ -std=c++17
 server:server.cc
