@@ -1,17 +1,17 @@
 #include <iostream>
 #include "UdpServer.hpp"
 
-int main(int num,char* str[])
+int main(int argc,char* argv[])
 {
-    if(num<3)
+    if(argc<2)
     {
-        LOG(Level::FATAL)<<"input error";
+        //LOG(Level::FATAL)<<"input error";
+        std::cerr<<"Usage"<<argv[0]<<"port"<<std::endl;
         return 1;
     }
-    std::string ip = str[1];
-    std::string port = str[2];
+    std::string port = argv[1];
 
-    UdpServer us(std::stoi(port),ip);
+    UdpServer us(std::stoi(port));
     us.Init();
     us.Start();
     return 0;
