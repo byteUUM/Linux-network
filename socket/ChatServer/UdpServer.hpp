@@ -6,19 +6,37 @@
 #include <netinet/ip.h>
 #include <strings.h>
 #include <string>
+#include <assert.h>
 #include <arpa/inet.h>
 #include <functional>
 #include "InetAddr.hpp"
 #include "Log.hpp"
+#include "ThreadPool.hpp"
 using namespace std;
 using namespace my_log;
-//typedef function<string(string&,InetAddr&)> funcType;  //？区别
+using namespace my_threadpool;
+// typedef function<string(string&,InetAddr&)> funcType;  //？区别
 using funcType = function<void(int)>;
+class task
+{
+public:
+    task(funcType func = nullptr,int socketfd = -1)
+    :_func(func),_socketfd(socketfd)
+    {}
+    void operator()()
+    {
+        assert(_socketfd!=-1);
+        _func(_socketfd);
+    }
+private:
+    funcType _func;
+    int _socketfd;
+};
 class UdpServer
 {
 public:
-    UdpServer(uint16_t port,const funcType& func)
-        : _socketfd(-1), _port(port),_func(func)
+    UdpServer(uint16_t port, const funcType &func)
+        : _socketfd(-1), _port(port), _func(func)
     {
     }
     void Init()
@@ -38,7 +56,7 @@ public:
         bzero(&sd, sizeof(sd));
         sd.sin_family = AF_INET;
         sd.sin_port = htons(_port);
-        //sd.sin_addr.s_addr = inet_addr(_ip.c_str());
+        // sd.sin_addr.s_addr = inet_addr(_ip.c_str());
         sd.sin_addr.s_addr = INADDR_ANY;
 
         //  绑定ip地址与端口号
@@ -57,8 +75,11 @@ public:
     {
         while (true)
         {
-            _func(_socketfd);
+            task tk(_func,_socketfd);
+            ThreadPool<task>::GetTreadPool()->Push(tk);
+            //_func(_socketfd);
         }
+        ThreadPool<task>::GetTreadPool()->Join();
     }
     ~UdpServer()
     {

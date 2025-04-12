@@ -2,6 +2,7 @@
 #include <iostream>
 #include <pthread.h>
 #include <queue>
+#include <memory>
 #include <vector>
 #include "Log.hpp"
 #include "Cond.hpp"
@@ -71,6 +72,15 @@ namespace my_threadpool
                 tk(); // 类仿函数更优雅
             }
         }
+        // void Run()
+        // {
+        //     if(_isrunning)
+        //         return;
+        //     for (int i = 0; i < _num; i++)
+        //     {
+        //         _threads[i].Start();
+        //     }
+        // }
         ~ThreadPool()
         {}
     public:
@@ -83,19 +93,10 @@ namespace my_threadpool
                 {
                     LOG(Level::INFO)<<"ThreadPool创建";
                     _pthreadpool = new ThreadPool<T>();
-                    _pthreadpool->Run();
+                    //_pthreadpool->Run();
                 }
             }
             return _pthreadpool;
-        }
-        void Run()
-        {
-            if(_isrunning)
-                return;
-            for (int i = 0; i < _num; i++)
-            {
-                _threads[i].Start();
-            }
         }
         void Stop()
         {
@@ -136,7 +137,7 @@ namespace my_threadpool
         Mutex _lock;
         Cond _cond;
         queue<T> _taskq;
-        vector<thread<T>> _threads;
+        vector<thread<function<void()>>> _threads;
         int _sleepnum;
         bool _isrunning;
         string _name;

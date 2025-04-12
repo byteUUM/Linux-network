@@ -46,8 +46,6 @@ int main(int argc, char *argv[])
     thread td_write([&](){
         Write(socketfd);
     });
-    //td_read.Detach();
-    //td_write.Detach();
     td_read.Join();
     td_write.Join();
     return 0;
