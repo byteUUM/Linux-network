@@ -13,7 +13,16 @@ public:
         : _addr(peer)
     {
         _port = ntohs(peer.sin_port);
-        _ip = inet_ntoa(peer.sin_addr);
+        char buffer[32];
+        inet_ntop(AF_INET,&peer.sin_addr,buffer,sizeof(peer));
+        _ip = buffer;
+    }
+    InetAddr(uint16_t port)
+        : _port(port),_ip(to_string(INADDR_ANY))
+    {
+        _addr.sin_family = AF_INET;
+        _addr.sin_port = htons(_port);
+        _addr.sin_addr.s_addr = INADDR_ANY;
     }
     InetAddr(uint16_t port, string ip)
         : _port(port), _ip(ip)
@@ -21,6 +30,7 @@ public:
         _addr.sin_family = AF_INET;
         _addr.sin_port = htons(_port);
         _addr.sin_addr.s_addr = inet_addr(_ip.c_str());
+        inet_pton(AF_INET,_ip.c_str(),&_addr.sin_addr);
     }
     string tostring_port()
     {
@@ -34,9 +44,17 @@ public:
     {
         return _port == addr._port && _ip == addr._ip;
     }
-    sockaddr_in &getaddr()
+    sockaddr* getaddr()
     {
-        return _addr;
+        return (sockaddr*)&_addr;
+    }
+    socklen_t getlen()
+    {
+        return sizeof(_addr);
+    }
+    string stringaddr()
+    {
+        return _ip + " | "+to_string(_port);
     }
 
 private:
