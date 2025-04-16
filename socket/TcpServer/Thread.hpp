@@ -4,6 +4,8 @@
 #include <functional>
 #include <string>
 #include <errno.h>
+#include "Log.hpp"
+using namespace my_log;
 using namespace std;
 namespace my_thread
 {
@@ -18,6 +20,7 @@ namespace my_thread
             thread<T> *self = (thread<T> *)p;
             self->_isrun = true;
             self->_fun();
+            //cout<<"_fun() exit"<<endl;
             return nullptr;
         }
         bool Start()

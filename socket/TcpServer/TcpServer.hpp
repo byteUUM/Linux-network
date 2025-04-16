@@ -12,10 +12,19 @@
 #include "Log.hpp"
 #include "Common.hpp"
 #include "ThreadPool.hpp"
+#include "Task.hpp"
 using namespace my_log;
 using namespace my_threadpool;
 using func_t = function<void()>;
+using func_task = function<void(int socketfd, InetAddr addr)>;
 static const int backlog = 8;
+void fun()
+{
+    LOG(Level::INFO)<<"fun-";
+    while(1)
+    {
+    }
+}
 class TcpServer : public NoCopy
 {
 private:
@@ -111,10 +120,12 @@ public:
         {
             InetAddr addr(_port);
             socklen_t len = addr.getlen();
+            LOG(Level::INFO)<<"wait...";
             int socketfd = accept(_listenfd, addr.getaddr(), &len);
             if (socketfd < 0)
             {
                 LOG(Level::WARING) << "accept fail";
+                exit(ACCEPT_ERRO);
             }
             LOG(Level::INFO) << "accept success addr:" << addr.stringaddr();
 #if 0
@@ -141,13 +152,15 @@ public:
             }
 #endif
             // 多线程(长服务)
-            pthread_t tid;
-            ThreadData *data = new ThreadData(socketfd, addr, this); // InetAddr(){}?
-            pthread_create(&tid, nullptr, Routine, (void *)data);
+            // pthread_t tid;
+            // ThreadData *data = new ThreadData(socketfd, addr, this); // InetAddr(){}?
+            // pthread_create(&tid, nullptr, Routine, (void *)data);
             
-            // 线程池(短服务)
-            // ThreadPool<func_t>::GetTreadPool()->Push([this, socketfd, &addr]()
+            //线程池(短服务)
+            // ThreadPool<func_t>::GetTreadPool()->Push([&]()
             //                                          { this->Server(socketfd, addr); });
+            ThreadPool<task_t>::GetTreadPool()->Push(Download);
+            sleep(1);
         }
         _isrunning = false;
     }

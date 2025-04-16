@@ -8,7 +8,8 @@ enum ERROR
     READ_ERRO,
     USAGE_ERRO,
     FORK_ERRO,
-    CONNECT_ERRO
+    CONNECT_ERRO,
+    ACCEPT_ERRO
 };
 class NoCopy
 {
