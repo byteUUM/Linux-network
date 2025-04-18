@@ -22,12 +22,14 @@ public:
     }
     void Start()
     {
+        LOG(Level::INFO)<<"Start";
         _isrunning = true;
         while(_isrunning)
         {
-            InetAddr addr(_port);
+            InetAddr addr;//(_port);
             auto sock = _listensockptr->Accept(&addr);
             if(sock == nullptr) continue;
+            LOG(Level::INFO)<<addr.stringaddr()<<"accept success...";
             pid_t pid = fork();
             if(pid < 0)
             {

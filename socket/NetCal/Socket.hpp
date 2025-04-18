@@ -22,9 +22,10 @@ namespace SocketMoudule
         virtual void ListenOrDie(int) = 0;
         virtual shared_ptr<Socket> Accept(InetAddr *) = 0;
         virtual void Close() = 0;
-        virtual int Recv(string*) = 0;
-        virtual int Send(string&) = 0;
-        virtual int Connect(const std::string&, uint16_t) = 0;
+        virtual int Recv(string *) = 0;
+        virtual int Send(string &) = 0;
+        virtual void Connect(const std::string &, uint16_t) = 0;
+
     public:
         void BuildTcpServerMoudule(uint16_t port, int backlog = gbacklog)
         {
@@ -53,7 +54,7 @@ namespace SocketMoudule
                 LOG(Level::FATAL) << "Socket fail";
                 exit(SOCKET_ERRO);
             }
-            LOG(Level::INFO)<<"socket success";
+            LOG(Level::INFO) << "socket success";
         }
         virtual void BindOrDie(uint16_t port) override
         {
@@ -64,7 +65,7 @@ namespace SocketMoudule
                 LOG(Level::FATAL) << "bind fail";
                 exit(BIND_ERRO);
             }
-            LOG(Level::INFO)<<"Bind success";
+            LOG(Level::INFO) << "Bind success";
         }
         virtual void ListenOrDie(int backlog) override
         {
@@ -74,7 +75,7 @@ namespace SocketMoudule
                 LOG(Level::FATAL) << "Listen fail";
                 exit(LISTEN_ERRO);
             }
-            LOG(Level::INFO)<<"Listen success";
+            LOG(Level::INFO) << "Listen success";
         }
         virtual shared_ptr<Socket> Accept(InetAddr *addr) override
         {
@@ -82,7 +83,7 @@ namespace SocketMoudule
             int n = accept(_socketfd, addr->getaddr(), &len);
             if (n < 0)
             {
-                LOG(Level::WARING) << addr->tostring_ip() <<"accept fail";
+                LOG(Level::WARING) << addr->tostring_ip() << "accept fail";
                 return nullptr;
             }
             return make_shared<TcpSocket>(n);
@@ -91,30 +92,37 @@ namespace SocketMoudule
         {
             close(_socketfd);
         }
-        virtual int Recv(string* out) override
+        virtual int Recv(string *out) override
         {
             char buffer[1024];
-            int n = read(_socketfd,buffer,sizeof(buffer)-1);
-            if(n > 0)
+            int n = read(_socketfd, buffer, sizeof(buffer) - 1);
+            if (n > 0)
             {
                 buffer[n] = '\0';
                 *out += buffer;
             }
             return n;
         }
-        virtual int Send(string& message) override
+        virtual int Send(string &message) override
         {
-            return write(_socketfd,message.c_str(),message.size());
+            return write(_socketfd, message.c_str(), message.size());
         }
-        virtual int Connect(const std::string &server_ip, uint16_t port) override
+        virtual void Connect(const std::string &ip, uint16_t port) override
         {
-            InetAddr addr(port,server_ip);
-            return connect(_socketfd,addr.getaddr(),addr.getlen());
+            InetAddr addr(port, ip);
+            int n = connect(_socketfd, addr.getaddr(), addr.getlen());
+            if (n < 0)
+            {
+                LOG(Level::FATAL) << "connect fail";
+                exit(CONNECT_ERRO);
+            }
+            LOG(Level::INFO)<<"connect success";
         }
+
     private:
         int _socketfd;
     };
-////////////////////////////////////////////////////////////
+    ////////////////////////////////////////////////////////////
     class UdpSocket : public Socket
     {
     public:
