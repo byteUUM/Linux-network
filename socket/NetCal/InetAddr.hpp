@@ -55,7 +55,7 @@ public:
     }
     string stringaddr()
     {
-        return _ip + " | "+to_string(_port);
+        return tostring_ip()+":"+tostring_port()+" ";
     }
 
 private:

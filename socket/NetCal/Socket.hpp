@@ -79,13 +79,16 @@ namespace SocketMoudule
         }
         virtual shared_ptr<Socket> Accept(InetAddr *addr) override
         {
-            socklen_t len = addr->getlen();
-            int n = accept(_socketfd, addr->getaddr(), &len);
+            //为什么不直接用addr，因为构造不了IP。
+            socklen_t len = sizeof(sockaddr_in);
+            sockaddr_in peer;
+            int n = accept(_socketfd, (sockaddr*)&peer, &len);
             if (n < 0)
             {
                 LOG(Level::WARING) << addr->tostring_ip() << "accept fail";
                 return nullptr;
             }
+            *addr = InetAddr(peer);
             return make_shared<TcpSocket>(n);
         }
         virtual void Close() override

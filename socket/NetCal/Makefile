@@ -1,9 +1,9 @@
 .PHONY:all
-all:server client
-server:TcpServer.cc
+all:sv ct
+sv:TcpServer.cc
 	g++ -o $@ $^ -std=c++17 -lpthread -ljsoncpp
-client:TcpClient.cc
+ct:TcpClient.cc
 	g++ -o $@ $^ -std=c++17 -lpthread -ljsoncpp
 .PHONY:clean
 clean:
-	rm -rf server client
+	rm -rf sv ct

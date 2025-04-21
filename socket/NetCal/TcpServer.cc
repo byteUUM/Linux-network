@@ -3,6 +3,7 @@
 #include "Socket.hpp"
 #include "Protocol.hpp"
 #include "NetCal.hpp"
+#include "Daemon.hpp"
 using namespace SocketMoudule;
 int main(int argc,char* argv[])
 {
@@ -11,6 +12,8 @@ int main(int argc,char* argv[])
         LOG(Level::FATAL)<<"Usage server port";
         exit(USAGE_ERRO);
     }
+    Enable_File_Log_Strategy();
+    daemon();
     //务业
     unique_ptr<NetCal> nc(make_unique<NetCal>());
     //协议

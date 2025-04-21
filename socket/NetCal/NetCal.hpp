@@ -7,7 +7,6 @@ public:
     Response Execute(Request &req)
     {
         Response resp(0, 0);
-        resp.SetCode(true);
         switch (req.Oper())
         {
         case '+':

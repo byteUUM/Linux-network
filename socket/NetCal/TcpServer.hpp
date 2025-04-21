@@ -22,7 +22,6 @@ public:
     }
     void Start()
     {
-        LOG(Level::INFO)<<"Start";
         _isrunning = true;
         while(_isrunning)
         {
