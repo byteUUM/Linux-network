@@ -6,14 +6,14 @@
 #include "Protocol.hpp"
 using namespace my_log;
 using namespace SocketMoudule;
-inline void GetDatafromstdin(int* x,int* y,char* oper)
+inline void GetDatafromstdin(int *x, int *y, char *oper)
 {
-    cout<<"Please Enter x:";
-    cin>>*x;
-    cout<<"Please Enter oper:";
-    cin>>*oper;
-    cout<<"Please Enter y:";
-    cin>>*y;
+    cout << "Please Enter x:";
+    cin >> *x;
+    cout << "Please Enter oper:";
+    cin >> *oper;
+    cout << "Please Enter y:";
+    cin >> *y;
 }
 int main(int argc, char *argv[])
 {
@@ -27,14 +27,14 @@ int main(int argc, char *argv[])
     client->SocketOrDie();
     client->Connect(argv[1], stoi(argv[2]));
     string buffer;
-    
+
     while (true)
     {
 
-        int x,y;
+        int x, y;
         char oper;
-        GetDatafromstdin(&x,&y,&oper);
-        string send_str = ptl->BuildRequestString(x,y,oper);
+        GetDatafromstdin(&x, &y, &oper);
+        string send_str = ptl->BuildRequestString(x, y, oper);
         client->Send(send_str);
         Response rsp;
         if (!ptl->GetResponse(client, &buffer, &rsp))

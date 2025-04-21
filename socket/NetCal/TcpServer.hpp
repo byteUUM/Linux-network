@@ -40,6 +40,8 @@ public:
                 if(fork()>0)
                     exit(SUCCESS);
                 _service(sock,addr);
+                sock->Close();
+                exit(SUCCESS);
             }
             else
             {

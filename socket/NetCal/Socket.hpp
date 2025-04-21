@@ -79,10 +79,10 @@ namespace SocketMoudule
         }
         virtual shared_ptr<Socket> Accept(InetAddr *addr) override
         {
-            //为什么不直接用addr，因为构造不了IP。
+            // 为什么不直接用addr，因为构造不了IP。
             socklen_t len = sizeof(sockaddr_in);
             sockaddr_in peer;
-            int n = accept(_socketfd, (sockaddr*)&peer, &len);
+            int n = accept(_socketfd, (sockaddr *)&peer, &len);
             if (n < 0)
             {
                 LOG(Level::WARING) << addr->tostring_ip() << "accept fail";
@@ -119,7 +119,7 @@ namespace SocketMoudule
                 LOG(Level::FATAL) << "connect fail";
                 exit(CONNECT_ERRO);
             }
-            LOG(Level::INFO)<<"connect success";
+            LOG(Level::INFO) << "connect success";
         }
 
     private:

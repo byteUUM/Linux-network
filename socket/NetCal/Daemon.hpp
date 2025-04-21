@@ -11,21 +11,28 @@
 // 守护进程
 using namespace my_log;
 const std::string file = "/dev/null";
-void daemon()
+void Daemon(int nochdir, int noclose)
 {
     signal(SIGCHLD, SIG_IGN);
     signal(SIGPIPE, SIG_IGN);
-    if(fork()>0)
+    if (fork() > 0)
         exit(SUCCESS);
     setsid();
-    int fd = open(file.c_str(), O_RDWR);
-    if (fd < 0)
+    if (nochdir == 0)
     {
-        LOG(Level::FATAL) << "open "<<file<<" fail";
-        exit(OPEN_ERRO);
+        chdir("/");
     }
-    dup2(fd, 0);
-    dup2(fd, 1);
-    dup2(fd, 3);
-    close(fd);
+    if (nochdir == 0)
+    {
+        int fd = open(file.c_str(), O_RDWR);
+        if (fd < 0)
+        {
+            LOG(Level::FATAL) << "open " << file << " fail";
+            exit(OPEN_ERRO);
+        }
+        dup2(fd, 0);
+        dup2(fd, 1);
+        dup2(fd, 3);
+        close(fd);
+    }
 }
