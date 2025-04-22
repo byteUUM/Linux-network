@@ -13,8 +13,7 @@ private:
     {
         for (auto val : _data)
         {
-            if (val == peer)
-                return;
+            if (val == peer) return;
         }
         _data.push_back(peer);
         LOG(Level::INFO)<<peer.tostring_ip()<<'|'<<peer.tostring_port()<<" online";
@@ -25,36 +24,21 @@ private:
     }
 
 public:
-    Route()
+    Route(){}
+    void Handler(int socketfd,string message,InetAddr client)
     {
-    }
-    void Handler(int socketfd)
-    {
-        // 收各个客户端发来的消息
-        sockaddr_in peer;
-        socklen_t len = sizeof(peer);
-        char buffer[1024];
-        int n = recvfrom(socketfd, buffer, sizeof(buffer), 0, (sockaddr *)&peer, &len);
-        buffer[n] = '\0';
-        InetAddr peer_addr(peer);
-        Push(peer_addr);
-        // 处理信息，信息回显
-        string send_message = peer_addr.tostring_ip() + " | " + peer_addr.tostring_port() + ": ";
-        send_message += buffer;
-        cout<<send_message<<endl;
+        Push(client);
+        // 处理信息
+        string send_message = client.tostring_ip() + " | " + client.tostring_port() + ": ";
+        send_message += message;
         // 发给所有在线的客户端
         for (auto val : _data)
         {
-            if(val == peer) continue;
-            sendto(socketfd, send_message.c_str(), send_message.size(), 0, (sockaddr *)&val.getaddr(), sizeof(peer_addr));
+            if(val == client) continue;
+            sendto(socketfd, send_message.c_str(), send_message.size(), 0, (sockaddr *)&val.getaddr(), sizeof(val.getaddr()));
         }
     }
-    ~Route()
-    {
-    }
-
 private:
     vector<InetAddr> _data;
-    int _socketfd;
-    // InetAddr _addr;
 };
+

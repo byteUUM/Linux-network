@@ -8,6 +8,7 @@ using namespace std;
 class InetAddr
 {
 public:
+    InetAddr(){}
     InetAddr(sockaddr_in &peer)
         : _addr(peer)
     {
