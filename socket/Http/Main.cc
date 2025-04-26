@@ -1,4 +1,7 @@
 #include "Http.hpp"
+#include "Log.hpp"
+#include "Common.hpp"
+using namespace my_log;
 int main(int argc,char* argv[])
 {
     if(argc != 2)

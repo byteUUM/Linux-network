@@ -10,6 +10,7 @@ const string mark = "\r\n";
 const string kv_mark = ": ";
 const string webroot = "./wwwroot";
 const string homepage = "index.html";
+const string errofile = "404.html";
 class HttpRequest
 {
 public:
@@ -82,18 +83,24 @@ public:
     }
     void MakeResponse()
     {
+        _httpVer = "HTTP/1.1";
         bool f = Util::ReadFileContent(_targetfile, &_text);
         if (!f)
         {
+            _text = "";
+            _targetfile = webroot + "/" + errofile;
+            Util::ReadFileContent(_targetfile, &_text);
             _statCode = 404;
             _statCodeStr = "Not Found";
         }
-        _httpVer = "HTTP/1.1";
-        _statCode = 200;
-        _statCodeStr = "Success";
+        else
+        {
+            _statCode = 200;
+            _statCodeStr = "Success";
+        }
     }
 
-//private:
+    // private:
     string _httpVer;
     int _statCode;
     string _statCodeStr;
