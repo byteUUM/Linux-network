@@ -97,7 +97,7 @@ namespace SocketMoudule
         }
         virtual int Recv(string *out) override
         {
-            char buffer[1024];
+            char buffer[4096 * 4];
             int n = read(_socketfd, buffer, sizeof(buffer) - 1);
             if (n > 0)
             {

@@ -77,6 +77,50 @@ public:
         target_str += _text;
         return target_str;
     }
+    void SetCode(int code)
+    {
+        string ret;
+        switch (code)
+        {
+        case 200:
+            ret = "SUCCESS";
+            break;
+        case 404:
+            ret = "Not Found";
+            break;
+        default:
+            ret = "UNKNOWN";
+        }
+        _statCode = code;
+        _statCodeStr = ret;
+    }
+    void SetHeader(const string& key,const string& value)
+    {
+        auto pos = _headpage.find(key);
+        if(pos != _headpage.end())
+            return;
+        _headpage.insert(make_pair(key,value));
+    }
+    std::string Uri2Suffix(const std::string &targetfile)
+    {
+        int pos = targetfile.rfind(".");
+        if(pos == string::npos)
+        {
+            return "text/html";
+        }
+        string str = targetfile.substr(pos);
+        if(str == ".html"||str == ".htm")
+            return "text/html";
+        else if (str == ".txt")
+            return ".txt";
+        else if (str==".png")
+            return "image/png";
+        else if(str == ".jpg"||str == ".jpeg")
+            return "image/jpeg";
+        else
+            //......
+        return "";   
+    }
     void setTargetFile(string uri)
     {
         _targetfile = uri;
@@ -90,13 +134,19 @@ public:
             _text = "";
             _targetfile = webroot + "/" + errofile;
             Util::ReadFileContent(_targetfile, &_text);
-            _statCode = 404;
-            _statCodeStr = "Not Found";
+            SetCode(404);
+            SetHeader("Content-Length",to_string(Util::FileSize(_targetfile)));
         }
         else
         {
-            _statCode = 200;
-            _statCodeStr = "Success";
+            SetCode(200);
+            SetHeader("Content-Length",to_string(Util::FileSize(_targetfile)));
+        }
+        SetHeader("Content-Type",Uri2Suffix(_targetfile));
+        //Info
+        for(auto [a,b] : _headpage)
+        {
+            cout<<a<<":"<<b<<endl;
         }
     }
 
