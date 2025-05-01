@@ -3,167 +3,165 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>炫酷未来风格网页</title>
+    <title>用户登录系统</title>
     <style>
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
-            font-family: 'Segoe UI', sans-serif;
+            font-family: '微软雅黑', sans-serif;
         }
 
         body {
-            min-height: 100vh;
-            background: linear-gradient(45deg, #0a0a0a, #1a1a1a);
-            color: #fff;
-            overflow-x: hidden;
-        }
-
-        .container {
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 2rem;
-        }
-
-        .header {
-            text-align: center;
-            margin-bottom: 4rem;
-            position: relative;
-        }
-
-        .title {
-            font-size: 4rem;
-            background: linear-gradient(45deg, #00ff88, #00a3ff);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            animation: titleGlow 2s ease-in-out infinite alternate;
-        }
-
-        .card-container {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 2rem;
-            padding: 2rem;
-        }
-
-        .card {
-            background: rgba(255, 255, 255, 0.05);
-            border-radius: 15px;
-            padding: 2rem;
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            transition: all 0.3s ease;
-            cursor: pointer;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .card:hover {
-            transform: translateY(-10px);
-            background: rgba(255, 255, 255, 0.1);
-            box-shadow: 0 0 30px rgba(0, 163, 255, 0.3);
-        }
-
-        .card::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: -100%;
-            width: 100%;
-            height: 100%;
-            background: linear-gradient(
-                90deg,
-                transparent,
-                rgba(255, 255, 255, 0.2),
-                transparent
-            );
-            transition: 0.5s;
-        }
-
-        .card:hover::before {
-            left: 100%;
-        }
-
-        .button {
-            display: inline-block;
-            padding: 1rem 2rem;
-            background: linear-gradient(45deg, #00ff88, #00a3ff);
-            color: #000;
-            border: none;
-            border-radius: 50px;
-            font-weight: bold;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            text-decoration: none;
-            margin-top: 2rem;
-        }
-
-        .button:hover {
-            transform: scale(1.05);
-            box-shadow: 0 0 20px rgba(0, 163, 255, 0.5);
-        }
-
-        @keyframes titleGlow {
-            from {
-                filter: drop-shadow(0 0 5px rgba(0, 163, 255, 0.5));
-            }
-            to {
-                filter: drop-shadow(0 0 20px rgba(0, 163, 255, 0.8));
-            }
-        }
-
-        .background-effect {
-            position: fixed;
-            width: 100vw;
+            background: #f0f2f5;
             height: 100vh;
-            top: 0;
-            left: 0;
-            z-index: -1;
-            background: linear-gradient(45deg, #00ff8820, #00a3ff20, #ff00ff20);
-            opacity: 0.5;
-            animation: backgroundAnim 20s linear infinite;
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
 
-        @keyframes backgroundAnim {
-            0% {
-                transform: scale(1) rotate(0deg);
-            }
-            50% {
-                transform: scale(1.5) rotate(180deg);
-            }
-            100% {
-                transform: scale(1) rotate(360deg);
+        .login-container {
+            background: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            width: 400px;
+        }
+
+        h2 {
+            color: #1877f2;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #606770;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #dddfe2;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #1877f2;
+            box-shadow: 0 0 0 2px #e7f3ff;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #1877f2;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        button:hover {
+            background: #166fe5;
+        }
+
+        .links {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        a {
+            color: #1877f2;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .error {
+            color: #ff0000;
+            font-size: 14px;
+            margin-top: 5px;
+            display: none;
+        }
+
+        @media (max-width: 480px) {
+            .login-container {
+                width: 90%;
+                padding: 20px;
             }
         }
     </style>
 </head>
 <body>
-    <div class="background-effect"></div>
-    
-    <div class="container">
-        <header class="header">
-            <h1 class="title">未来科技</h1>
-            <p>探索无限可能</p>
-            <a href="#" class="button">立即体验</a>
-        </header>
+    <div class="login-container">
+        <h2>用户登录</h2>
+        <form id="loginForm">
+            <div class="form-group">
+                <label for="username">用户名/手机/邮箱</label>
+                <input type="text" id="username" name="username" required placeholder="请输入用户名、手机或邮箱">
+                <div class="error" id="usernameError"></div>
+            </div>
 
-        <div class="card-container">
-            <div class="card">
-                <h2>人工智能</h2>
-                <p>深度学习和神经网络技术的创新应用</p>
+            <div class="form-group">
+                <label for="password">密码</label>
+                <input type="password" id="password" name="password" required placeholder="请输入密码">
+                <div class="error" id="passwordError"></div>
             </div>
-            <div class="card">
-                <h2>量子计算</h2>
-                <p>突破传统计算的性能极限</p>
-            </div>
-            <div class="card">
-                <h2>虚拟现实</h2>
-                <p>沉浸式体验的全新维度</p>
-            </div>
+
+            <button type="submit">立即登录</button>
+        </form>
+
+        <div class="links">
+            <a href="#">忘记密码？</a>
+            <span> | </span>
+            <a href="#">注册账号</a>
         </div>
     </div>
-    <img src="/image/1.jpg"/>
-    <!-- <img src="/image/1.png"/> -->
-    <a href="/image/3.jpg">查看板书</a>
+
+    <script>
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            let isValid = true;
+
+            document.querySelectorAll('.error').forEach(el => el.style.display = 'none');
+
+            if (username.trim() === '') {
+                document.getElementById('usernameError').textContent = '用户名不能为空';
+                document.getElementById('usernameError').style.display = 'block';
+                isValid = false;
+            }
+
+            if (password === '') {
+                document.getElementById('passwordError').textContent = '密码不能为空';
+                document.getElementById('passwordError').style.display = 'block';
+                isValid = false;
+            } else if (password.length < 6) {
+                document.getElementById('passwordError').textContent = '密码长度不能少于6位';
+                document.getElementById('passwordError').style.display = 'block';
+                isValid = false;
+            }
+
+            if (isValid) {
+                const btn = document.querySelector('button');
+                btn.innerHTML = '登录中...';
+                btn.disabled = true;
+
+                setTimeout(() => {
+                    window.location.href = "home.html";
+                }, 1000);
+            }
+        });
+    </script>
 </body>
 </html>
