@@ -20,6 +20,6 @@ int main(int argc, char *argv[])
         exit(USAGE_ERRO);
     }
     unique_ptr<Http> server(make_unique<Http>(stoi(argv[1])));
+    server->RegisterService("/login", Login);//註冊服务
     server->Start();
-    server->RegisterService("Login", Login);
 }

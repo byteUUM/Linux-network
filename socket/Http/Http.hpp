@@ -49,12 +49,14 @@ public:
         _blankline = "\r\n";
         // 获取请求正文
         _text = req;
+        //cout<<_uri<<endl;
         string tmp = "?";
         int pos = _uri.find(tmp);
         if (pos == string::npos)
         {
             return;
         }
+        cout<<"is_interact"<<endl;
         _args = _uri.substr(pos + tmp.size());
         _uri = _uri.substr(0, pos);
         _is_interact = true;
@@ -153,11 +155,15 @@ public:
     {
         _httpVer = "HTTP/1.1";
         bool f = Util::ReadFileContent(_targetfile, &_text);
-        if (_targetfile == "https://www.baidu.com/")
+        if(_targetfile == "./wwwroot/favicon.ico")
         {
-            SetCode(301);
-            SetHeader("Location", "https://www.csdn.net/");
+            return;
         }
+        // if (_targetfile == "https://www.baidu.com/")
+        // {
+        //     SetCode(301);
+        //     SetHeader("Location", "https://www.csdn.net/");
+        // }
         // if (!f)
         // {
         //     _text = "";
@@ -210,6 +216,8 @@ public:
         string data;
         // 接收
         sock->Recv(&data);
+        cout<<data<<endl;
+        
         // 报文完整性检查
         //......
         // 解包
@@ -222,6 +230,7 @@ public:
             if (_route.find(req.getUri()) == _route.end())
             {
                 //
+                LOG(Level::WARING)<<req.getUri()<<" Found Hander";
             }
             else
             {
@@ -249,10 +258,12 @@ public:
     void RegisterService(const std::string name, http_func_t h)
     {
         string key = webroot + name;
-        auto it = _route.find(name);
+        cout<<"key:"<<key<<endl;
+        auto it = _route.find(key);
         if (it == _route.end())
         {
-            _route.insert(make_pair(name, h));
+            cout<<"OK"<<endl;
+            _route[key] = h;
         }
     }
 
