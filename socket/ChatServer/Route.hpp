@@ -41,4 +41,3 @@ public:
 private:
     vector<InetAddr> _data;
 };
-
