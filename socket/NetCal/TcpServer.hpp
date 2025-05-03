@@ -8,24 +8,23 @@
 #include "Common.hpp"
 #include "InetAddr.hpp"
 #include "Socket.hpp"
-using namespace SocketMoudule;
 using namespace my_log;
+using namespace SocketMoudule;
 using ioservice_t = function<void(shared_ptr<Socket> &socket, InetAddr &addr)>;
 class TcpServer
 {
 public:
     TcpServer(uint16_t port, ioservice_t service)
-        : _port(port), _service(service), _isrunning(false), _listensockptr(make_unique<TcpSocket>())
+        :_service(service),_listensockptr(make_unique<TcpSocket>())
     {
-        _listensockptr->BuildTcpServerMoudule(_port);
+        _listensockptr->BuildTcpServerMoudule(port);
         Start();
     }
     void Start()
     {
-        _isrunning = true;
-        while(_isrunning)
+        while(true)
         {
-            InetAddr addr;//(_port);
+            InetAddr addr;
             auto sock = _listensockptr->Accept(&addr);
             if(sock == nullptr) continue;
             LOG(Level::INFO)<<addr.stringaddr()<<"accept success...";
@@ -51,8 +50,6 @@ public:
     }
 
 private:
-    uint16_t _port;
     ioservice_t _service;
     unique_ptr<Socket> _listensockptr;
-    bool _isrunning;
 };

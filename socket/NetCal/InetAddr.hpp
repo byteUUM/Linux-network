@@ -29,9 +29,10 @@ public:
         : _port(port), _ip(ip)
     {
         _addr.sin_family = AF_INET;
+        //主机序->网络序
         _addr.sin_port = htons(_port);
-        _addr.sin_addr.s_addr = inet_addr(_ip.c_str());
         inet_pton(AF_INET, _ip.c_str(), &_addr.sin_addr);
+        //_addr.sin_addr.s_addr = inet_addr(_ip.c_str());
     }
     string tostring_port()
     {

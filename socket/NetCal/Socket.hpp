@@ -11,7 +11,7 @@
 #include "InetAddr.hpp"
 #include "Log.hpp"
 using namespace my_log;
-static const int gbacklog = 8;
+static const int gbacklog = 8;//允许8个客户端连接
 namespace SocketMoudule
 {
     class Socket
@@ -143,3 +143,4 @@ namespace SocketMoudule
         int _socketfd;
     };
 }
+

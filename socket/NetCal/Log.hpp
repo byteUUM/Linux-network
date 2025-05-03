@@ -11,7 +11,6 @@
 #include <unistd.h>
 #include "Mutex.hpp"
 using namespace std;
-
 namespace my_log
 {
     using namespace my_mutex;

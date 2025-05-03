@@ -19,7 +19,7 @@ int main(int argc, char *argv[])
     // 协议
     unique_ptr<Protocol> pt(make_unique<Protocol>([&](Request &req) -> Response
                                                   { return nc->Execute(req); }));
-    // 联通
+    // 通通信
     unique_ptr<TcpServer> ts(make_unique<TcpServer>(stoi(argv[1]), [&](shared_ptr<Socket> sock, InetAddr addr)
                                                     { pt->GetRequest(sock, addr); }));
     return 0;

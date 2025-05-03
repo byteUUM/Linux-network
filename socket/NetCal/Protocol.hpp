@@ -22,6 +22,7 @@ public:
         data["y"] = _y;
         data["oper"] = _oper;
         Json::FastWriter writer;
+        cout<<writer.write(data);
         return writer.write(data);
     }
     void DeSerialize(string &message)
@@ -148,7 +149,6 @@ public:
     {
         while (true)
         {
-
             int n = sock->Recv(buffer);
             if (n == 0)
             {
@@ -181,3 +181,5 @@ public:
 private:
     func_t _func;
 };
+
+
