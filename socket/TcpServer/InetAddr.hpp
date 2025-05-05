@@ -9,16 +9,17 @@ using namespace std;
 class InetAddr
 {
 public:
+    InetAddr() {}
     InetAddr(sockaddr_in &peer)
         : _addr(peer)
     {
         _port = ntohs(peer.sin_port);
         char buffer[32];
-        inet_ntop(AF_INET,&peer.sin_addr,buffer,sizeof(peer));
+        inet_ntop(AF_INET, &peer.sin_addr, buffer, sizeof(peer));
         _ip = buffer;
     }
     InetAddr(uint16_t port)
-        : _port(port),_ip(to_string(INADDR_ANY))
+        : _port(port), _ip(to_string(INADDR_ANY))
     {
         _addr.sin_family = AF_INET;
         _addr.sin_port = htons(_port);
@@ -28,9 +29,10 @@ public:
         : _port(port), _ip(ip)
     {
         _addr.sin_family = AF_INET;
+        //主机序->网络序
         _addr.sin_port = htons(_port);
-        _addr.sin_addr.s_addr = inet_addr(_ip.c_str());
-        inet_pton(AF_INET,_ip.c_str(),&_addr.sin_addr);
+        inet_pton(AF_INET, _ip.c_str(), &_addr.sin_addr);
+        //_addr.sin_addr.s_addr = inet_addr(_ip.c_str());
     }
     string tostring_port()
     {
@@ -44,9 +46,9 @@ public:
     {
         return _port == addr._port && _ip == addr._ip;
     }
-    sockaddr* getaddr()
+    sockaddr *getaddr()
     {
-        return (sockaddr*)&_addr;
+        return (sockaddr *)&_addr;
     }
     socklen_t getlen()
     {
@@ -54,7 +56,7 @@ public:
     }
     string stringaddr()
     {
-        return _ip + " | "+to_string(_port);
+        return tostring_ip() + ":" + tostring_port() + " ";
     }
 
 private:

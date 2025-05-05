@@ -152,15 +152,15 @@ public:
             }
 #endif
             // 多线程(长服务)
-            // pthread_t tid;
-            // ThreadData *data = new ThreadData(socketfd, addr, this); // InetAddr(){}?
-            // pthread_create(&tid, nullptr, Routine, (void *)data);
+             pthread_t tid;
+             ThreadData *data = new ThreadData(socketfd, addr, this); // InetAddr(){}?
+             pthread_create(&tid, nullptr, Routine, (void *)data);
             
             //线程池(短服务)
             // ThreadPool<func_t>::GetTreadPool()->Push([&]()
             //                                          { this->Server(socketfd, addr); });
-            ThreadPool<task_t>::GetTreadPool()->Push(Download);
-            sleep(1);
+            //ThreadPool<task_t>::GetTreadPool()->Push(Download);
+            //sleep(1);
         }
         _isrunning = false;
     }
