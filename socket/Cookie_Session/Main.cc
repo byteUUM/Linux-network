@@ -10,7 +10,7 @@ void Login(HttpRequest &req, HttpResponse &resp)
     resp.SetCode(200);
     resp.SetHeader("Content-Length", to_string(Util::FileSize(text)));
     resp.SetHeader("Content-Type", "text/plain");
-    //resp.SetHeader("Cookie","")
+    //resp.SetHeader("Set-Cookie","")
     resp.setText(text);
 }
 int main(int argc, char *argv[])
