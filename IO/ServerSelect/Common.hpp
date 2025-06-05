@@ -10,7 +10,8 @@ enum ERROR
     FORK_ERRO,
     CONNECT_ERRO,
     ACCEPT_ERRO,
-    OPEN_ERRO
+    OPEN_ERRO,
+    SELECT_ERRO
 };
 class NoCopy
 {
