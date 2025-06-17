@@ -1,0 +1,90 @@
+#include "Connection.hpp"
+class Channel : public Connection
+{
+public:
+    Channel(int fd, InetAddr client)
+        : _fd(fd), _client(client)
+    {
+    }
+    virtual void Recver()
+    {
+        char buffer[1024];
+        while (true)
+        {
+            buffer[0] = 0;
+            int n = recv(_fd, buffer, sizeof(buffer), 0);
+            if (n > 0)
+            {
+            }
+            else if (n == 0)
+            {
+                LOG(Level::INFO) << "client out" << _fd;
+                GetOwner()->DelConnection(_fd);
+                break;
+            }
+            else
+            {
+                if (errno == EAGAIN || errno == EWOULDBLOCK)
+                    break;
+                else if (errno == EINTR)
+                    continue;
+                else
+                {
+                    Excepter();
+                    return;
+                }
+            }
+        }
+        // 给上层 协议层 处理
+    }
+    virtual void Sender()
+    {
+        while (true)
+        {
+            int n = send(_fd, _outbuffer.c_str(), _outbuffer.size(), 0);
+            if (n > 0)
+            {
+                _outbuffer.erase(0, n);
+                if (_outbuffer.empty())
+                    break;
+            }
+            else if (n == 0)
+            {
+                break;
+            }
+            else
+            {
+                if (errno == EAGAIN || errno == EWOULDBLOCK)
+                    break;
+                else if (errno == EINTR)
+                    continue;
+                else
+                {
+                    Excepter();
+                    return;
+                }
+            }
+        }
+        if(!_outbuffer.empty())
+        {
+            GetOwner()->EnableReadWrite(_fd,true,true);
+        }
+        else
+        {
+            GetOwner()->EnableReadWrite(_fd,true,true);
+        }
+    }
+    virtual int GetFd()
+    {
+        return _fd;
+    }
+    ~Channel()
+    {
+    }
+
+private:
+    int _fd;
+    InetAddr _client;
+    string _inbuffer;
+    string _outbuffer;
+};
