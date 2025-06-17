@@ -22,9 +22,8 @@ public:
                 break;
             shared_ptr<Connection> cn = make_shared<Channel>(ret->Fd(),client);
             SetNonBlock(ret->Fd());
-            cn->SetEvents(EPOLLIN | EPOLLET);
+            cn->SetEvents(EPOLLIN | EPOLLOUT | EPOLLET);
             GetOwner()->AddConnection(cn);
-            cn->RegisterHandler(GetHandler());
         }
     }
     virtual void Sender()

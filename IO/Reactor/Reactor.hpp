@@ -52,7 +52,7 @@ public:
     {
         int fd = conn->GetFd();
         _connections[fd] = conn;
-        conn->SetOwner(this);
+        conn->SetEvents(EPOLLIN | EPOLLOUT | EPOLLET);
         _epoller_ptr->EpollCtlAdd(fd, conn->GetEvents());
     }
     void DelConnection(int fd)
