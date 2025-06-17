@@ -177,7 +177,18 @@ public:
         string json_str = req.Serialize();
         return EnCode(json_str);
     }
-
+    string Execute(string package)
+    {
+        Request req;
+        //反序列化
+        req.DeSerialize(package);
+        //处理
+        Response resp = _func(req);
+        //序列化
+        string json_str = resp.Serialize();
+        //打包(加报头)
+        return EnCode(json_str);
+    }
 private:
     func_t _func;
 };

@@ -12,9 +12,11 @@ public:
         while (true)
         {
             buffer[0] = 0;
-            int n = recv(_fd, buffer, sizeof(buffer), 0);
+            int n = recv(_fd, buffer, sizeof(buffer)-1, 0);
             if (n > 0)
             {
+                buffer[n]=0;
+                _inbuffer+=buffer;
             }
             else if (n == 0)
             {
@@ -35,7 +37,17 @@ public:
                 }
             }
         }
-        // 给上层 协议层 处理
+        if(!_inbuffer.empty())
+        {
+            //回调协议层处理
+            _outbuffer += GetHandler()(_inbuffer);
+        }
+        if(!_outbuffer.empty())
+        {
+            Sender();
+            //或
+            //GetOwner()->EnableReadWrite(_fd,true,true);
+        }
     }
     virtual void Sender()
     {
