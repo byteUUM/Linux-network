@@ -14,6 +14,7 @@ public:
     }
     virtual void Recver()
     {
+        //cout<<"Listen Recver"<<endl;
         while (true)
         {
             InetAddr client;
@@ -26,6 +27,7 @@ public:
             GetOwner()->AddConnection(cn);
             cn->RegisterHandler(GetHandler());
         }
+        //cout<<"Listen Recver out"<<endl;
     }
     virtual void Sender()
     {}

@@ -8,6 +8,7 @@ public:
     }
     virtual void Recver()
     {
+        //cout<<"Channel Recver..."<<endl;
         char buffer[1024];
         while (true)
         {
@@ -20,7 +21,7 @@ public:
             }
             else if (n == 0)
             {
-                LOG(Level::INFO) << "client out" << _fd;
+                //LOG(Level::INFO) << "client out" << _fd;
                 GetOwner()->DelConnection(_fd);
                 break;
             }
@@ -36,6 +37,7 @@ public:
                     return;
                 }
             }
+            //cout<<"Channel Recver out..."<<endl;
         }
         if(!_inbuffer.empty())
         {
@@ -89,6 +91,11 @@ public:
     virtual int GetFd()
     {
         return _fd;
+    }
+    void Excepter()
+    {
+        //所有异常处理
+        GetOwner()->DelConnection(_fd);
     }
     ~Channel()
     {

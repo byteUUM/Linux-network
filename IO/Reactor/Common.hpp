@@ -28,12 +28,12 @@ public:
 };
 void SetNonBlock(int fd)
 {
-    int f = fcntl(fd,F_GETFD);
+    int f = fcntl(fd,F_GETFL);
     if(f<0)
     {
         return;
     }
-    fcntl(fd,F_SETFD,f|O_NONBLOCK);
+    fcntl(fd,F_SETFL,f|O_NONBLOCK);
 }
 void Excepter()
 {

@@ -28,9 +28,9 @@ public:
     {
         ModEventHelper(fd,EPOLL_CTL_ADD,es);
     }
-    void EpollCtlDel(int fd, uint32_t es)
+    void EpollCtlDel(int fd)
     {
-        ModEventHelper(fd,EPOLL_CTL_DEL,es);
+        ModEventHelper(fd,EPOLL_CTL_DEL,0);
     }
     void EpollCtlMod(int fd, uint32_t es)
     {
@@ -45,7 +45,7 @@ public:
         }
         else if(n==0)
         {
-            LOG(Level::INFO)<<"epoll_wait timeout...";
+            //LOG(Level::INFO)<<"epoll_wait timeout...";
         }
         else
         {

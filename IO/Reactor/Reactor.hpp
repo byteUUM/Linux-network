@@ -57,8 +57,10 @@ public:
     }
     void DelConnection(int fd)
     {
+        _epoller_ptr->EpollCtlDel(fd);
         _connections.erase(fd);
         close(fd);
+        LOG(Level::INFO)<<"client " <<fd<<" out...";
     }
     void EnableReadWrite(int fd,bool enableRead,bool enableWrite)
     {

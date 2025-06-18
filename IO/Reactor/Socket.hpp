@@ -86,7 +86,7 @@ namespace SocketModule
             int n = accept(_socketfd, (sockaddr *)&peer, &len);
             if (n < 0)
             {
-                LOG(Level::WARING) << addr->tostring_ip() << "accept fail";
+                //LOG(Level::WARING) << addr->tostring_ip() << "accept fail";
                 return nullptr;
             }
             *addr = InetAddr(peer);
