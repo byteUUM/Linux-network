@@ -17,7 +17,7 @@ public:
         _isrunning = true;
         if (_connections.empty())
         {
-            LOG(Level::ERROR)<<"_connections empty";
+            LOG(Level::ERROR) << "_connections empty";
             return;
         }
         while (_isrunning)
@@ -48,8 +48,20 @@ public:
     {
         _isrunning = false;
     }
+    bool isExistConnect(int fd)
+    {
+        auto ret = _connections.find(fd);
+        if (ret == _connections.end())
+            return false;
+        return true;
+    }
     void AddConnection(shared_ptr<Connection> conn)
     {
+        if (isExistConnect(conn->GetFd()))
+        {
+            LOG(Level::WARING) << conn->GetFd() << " exist";
+            return;
+        }
         int fd = conn->GetFd();
         _connections[fd] = conn;
         conn->SetOwner(this);
@@ -60,13 +72,18 @@ public:
         _epoller_ptr->EpollCtlDel(fd);
         _connections.erase(fd);
         close(fd);
-        LOG(Level::INFO)<<"client " <<fd<<" out...";
+        LOG(Level::INFO) << "client " << fd << " out...";
     }
-    void EnableReadWrite(int fd,bool enableRead,bool enableWrite)
+    void EnableReadWrite(int fd, bool enableRead, bool enableWrite)
     {
-        uint32_t events = EPOLLET|(enableRead?EPOLLIN:0|enableWrite?EPOLLOUT:0);
+        if (!isExistConnect(fd))
+        {
+            LOG(Level::WARING) << fd << " no exist";
+            return;
+        }
+        uint32_t events = EPOLLET | (enableRead ? EPOLLIN : 0 | enableWrite ? EPOLLOUT : 0);
         _connections[fd]->SetEvents(events);
-        _epoller_ptr->EpollCtlMod(fd,events);
+        _epoller_ptr->EpollCtlMod(fd, events);
     }
     ~Reactor()
     {
