@@ -10,6 +10,7 @@
 #include "Common.hpp"
 #include "InetAddr.hpp"
 #include "Log.hpp"
+// using namespace LogModule;
 using namespace LogModule;
 static const int gbacklog = 8;//允许8个客户端连接
 namespace SocketModule
@@ -80,7 +81,6 @@ namespace SocketModule
         }
         virtual shared_ptr<Socket> Accept(InetAddr *addr) override
         {
-            // 为什么不直接用addr，因为构造不了IP。
             socklen_t len = sizeof(sockaddr_in);
             sockaddr_in peer;
             int n = accept(_socketfd, (sockaddr *)&peer, &len);
@@ -90,6 +90,7 @@ namespace SocketModule
                 return nullptr;
             }
             *addr = InetAddr(peer);
+            LOG(Level::INFO)<<"Accept success";
             return make_shared<TcpSocket>(n);
         }
         virtual void Close() override
