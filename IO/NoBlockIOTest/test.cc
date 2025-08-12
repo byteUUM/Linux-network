@@ -19,6 +19,7 @@ int main()
     {
         static int i = 1;
         char buffer[1024];
+        //fd = 0 从键盘读取
         int n = read(0, buffer, sizeof(buffer) - 1);
         if (n > 0)
         {
