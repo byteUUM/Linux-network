@@ -35,11 +35,13 @@ public:
                 break;
             case 0:
                 std::cout<<"time out..."<<std::endl;
+                break;
             default:
                 std::cout<<"事件就绪..."<<std::endl;
                 //处理事件
                 HandlerEvent();
                 //......
+                break;
             }
 
         }
