@@ -28,7 +28,7 @@ public:
         }
         else
         {
-            LOG(Level::INFO) << "socket() succee _socketfd:" << _socketfd;
+            LOG(Level::INFO) << "socket() success _socketfd:" << _socketfd;
         }
         struct sockaddr_in sd;
         bzero(&sd, sizeof(sd));
