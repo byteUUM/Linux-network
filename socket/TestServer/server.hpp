@@ -8,6 +8,7 @@
 
 #include <string>
 #include <unistd.h>
+#include "task.hpp"
 class Server
 {
 public:
@@ -83,7 +84,9 @@ public:
                 close(_listenfd);
                 if (fork() > 0)
                     exit(0);
-                work(socketfd);
+                Task tk(socketfd);
+                tk.task();
+                // work(socketfd);
                 exit(0);
             }
             else
@@ -93,33 +96,33 @@ public:
         }
         _isrunning = false;
     }
-    void work(int sockfd)
-    {
-        while (true)
-        {
-            char buffer[1024];
-            int n = recv(sockfd, buffer, sizeof(buffer) - 1, 0);
-            if (n < 0)
-            {
-                // 异常处理
-                perror("recv");
-                close(sockfd);
-                exit(1);
-            }
-            else if (n == 0)
-            {
-                // 客户端退出
-                close(sockfd);
-                return;
-            }
-            else
-            {
-                //新进程
-                buffer[n] = '\0';
-                std::cout << "Client Say@ " << buffer;
-            }
-        }
-    }
+    // void work(int sockfd)
+    // {
+    //     while (true)
+    //     {
+    //         char buffer[1024];
+    //         int n = recv(sockfd, buffer, sizeof(buffer) - 1, 0);
+    //         if (n < 0)
+    //         {
+    //             // 异常处理
+    //             perror("recv");
+    //             close(sockfd);
+    //             exit(1);
+    //         }
+    //         else if (n == 0)
+    //         {
+    //             // 客户端退出
+    //             close(sockfd);
+    //             return;
+    //         }
+    //         else
+    //         {
+    //             //新进程
+    //             buffer[n] = '\0';
+    //             std::cout << "Client Say@ " << buffer;
+    //         }
+    //     }
+    // }
     ~Server()
     {
     }

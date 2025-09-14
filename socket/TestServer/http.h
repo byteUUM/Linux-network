@@ -7,6 +7,9 @@ using namespace std;
 const string blank = " ";
 const string mark = "\r\n";
 const string kv_mark = ": ";
+const string webroot = "./wwwroot";
+const string homepage = "index";
+const string errofile = "404.html";
 typedef struct httpRequest
 {
     string _method;
@@ -37,6 +40,7 @@ public:
             return false;
         out = src.substr(0, pos);
         src = src.erase(0, pos + mark.size());
+        return true;
     }
     bool Deserilize(string src) // 只有一个完整的http报头
     {
@@ -51,7 +55,7 @@ public:
         while (out != "")
         {
             int pos = out.find(kv_mark);
-            if (pos != string::npos)
+            if (pos == string::npos)
                 return false;
             _req._head_data[out.substr(0, pos)] = out.substr(pos + kv_mark.size());
             out.clear();
@@ -59,9 +63,10 @@ public:
         }
         // 提取请求正文
         _req._text = src;
+        return true;
     }
     // 封包（序列化）
-    string Serilize(string &out)
+    void Serilize(string &out)
     {
         // 响应行
         out += _rsp._versions + blank + to_string(_rsp._state_code) + blank + _rsp._state;
@@ -74,7 +79,7 @@ public:
         out += mark; // 空行
         // 响应正文
         out += _rsp._text;
-        return out;
+        return;
     }
     void setCode(int code)
     {
@@ -98,24 +103,46 @@ public:
             break;
         }
     }
-    void setHeader(string key,string val)
+    void setVersions(string vs)
     {
-        _rsp._head_data.insert({key,val});
+        _rsp._versions = vs;
     }
-    void setText(string text)
+    void setHeader(string key, string val)
     {
-        _rsp._text = text;
+        _rsp._head_data.insert({key, val});
+    }
+    void setText()
+    {
+        string file;
+        if (_req._uri == "/")
+            file = webroot + _req._uri + homepage;
+        else
+            file = webroot + _req._uri;
+        // 检查uri文件是否存在
+        ifstream in(file);
+        if (!in.is_open())
+        {
+            file = webroot + '/' + errofile;
+            _req._uri = errofile;
+        }
+        // 将文件内容写入响应正文
+        in.seekg(0, in.end);
+        int size = in.tellg();
+        in.seekg(0, in.beg);
+        _rsp._text.resize(size);
+        in.read((char *)(_rsp._text.c_str()), size);
+        in.close();
     }
     string getReqHeader(string key)
     {
         auto out = _req._head_data.find(key);
-        if(out == _req._head_data.end())
+        if (out == _req._head_data.end())
             return "";
         return out->second;
     }
-    string getHttpMethod(){return _req._method;}
-    string getUri(){return _req._versions;}
-    string getText(){return _req._text;}
+    string getHttpMethod() { return _req._method; }
+    string getUri() { return _req._versions; }
+    string getText() { return _req._text; }
     ~Http()
     {
     }
