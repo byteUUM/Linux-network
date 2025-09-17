@@ -8,7 +8,7 @@ const string blank = " ";
 const string mark = "\r\n";
 const string kv_mark = ": ";
 const string webroot = "./wwwroot";
-const string homepage = "index";
+const string homepage = "index.html";
 const string errofile = "404.html";
 typedef struct httpRequest
 {
@@ -81,6 +81,10 @@ public:
         out += _rsp._text;
         return;
     }
+    void setVersion(string vs)
+    {
+        _rsp._versions = vs;
+    }
     void setCode(int code)
     {
         _rsp._state_code = code;
@@ -103,10 +107,6 @@ public:
             break;
         }
     }
-    void setVersions(string vs)
-    {
-        _rsp._versions = vs;
-    }
     void setHeader(string key, string val)
     {
         _rsp._head_data.insert({key, val});
@@ -118,6 +118,7 @@ public:
             file = webroot + _req._uri + homepage;
         else
             file = webroot + _req._uri;
+
         // 检查uri文件是否存在
         ifstream in(file);
         if (!in.is_open())

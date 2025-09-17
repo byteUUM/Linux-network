@@ -10,7 +10,8 @@ public:
     }
     void test1()
     {
-        //_http.setText();
+        _http.setVersion("HTTP/1.1");
+        _http.setText();
         if (_http._req._uri == errofile)
         {
             _http.setCode(404);
@@ -20,10 +21,6 @@ public:
         else
         {
             _http.setCode(200);
-        }
-        for (auto [key, val] : _http._req._head_data)
-        {
-            _http._rsp._head_data[key] = val;
         }
         return;
     }
@@ -52,15 +49,12 @@ public:
 
             // 解包，这里应该从_recvBuffer中提取单个完整的报文，这里就省略
             _http.Deserilize(_recvBuffer);
-            std::cout<<"解包完成"<<std::endl;
             // 业务分发处理（本质填_http._rsp成员）
             // ......
             test1();
-            std::cout<<"work完成"<<std::endl;
             // 封包
             string out;
             _http.Serilize(out);
-            std::cout<<"封包完成"<<std::endl;
             _sendBuffer += out;
             // 发送报文
             std::cout << "\n"
