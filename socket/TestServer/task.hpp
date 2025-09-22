@@ -1,4 +1,4 @@
-#include "http.h"
+#include "http.hpp"
 #include <iostream>
 
 class Task
@@ -16,8 +16,9 @@ public:
         {
             _http.setCode(404);
         }
-        // else if()
+        //else if()
         //{}
+        //......
         else
         {
             _http.setCode(200);
@@ -53,8 +54,9 @@ public:
             // ......
             test1();
             // 封包
-            string out;
-            _http.Serilize(out);
+            //string out;
+            //_http.Serilize(out);
+            string out = _http.Serilize();
             _sendBuffer += out;
             // 发送报文
             std::cout << "\n"

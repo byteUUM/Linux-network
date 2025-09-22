@@ -66,9 +66,11 @@ public:
         return true;
     }
     // 封包（序列化）
-    void Serilize(string &out)
+    // void Serilize(string &out)
+    string Serilize()
     {
         // 响应行
+        string out;
         out += _rsp._versions + blank + to_string(_rsp._state_code) + blank + _rsp._state;
         out += mark;
         // 响应报头
@@ -79,7 +81,7 @@ public:
         out += mark; // 空行
         // 响应正文
         out += _rsp._text;
-        return;
+        return out;
     }
     void setVersion(string vs)
     {
