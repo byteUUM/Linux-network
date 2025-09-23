@@ -6,6 +6,7 @@
 #include <netinet/in.h>
 #include <netinet/ip.h>
 #include <arpa/inet.h>
+#include "task.hpp"
 class Server
 {
 public:
@@ -39,7 +40,9 @@ public:
                 close(_listenfd);
                 if (fork() > 0)
                     exit(0);
-                work(socketfd);
+                Task tk(socketfd);
+                tk.task();
+                    //work(socketfd);
                 exit(0);
             }
             else
@@ -47,24 +50,24 @@ public:
         }
         _isrunning = false;
     }
-    void work(int sockfd)
-    {
-        while (true)
-        {
-            char buffer[1024];
-            int n = recv(sockfd, buffer, sizeof(buffer) - 1, 0);
-            if (n <= 0)
-            {
-                close(sockfd);
-                return;
-            }
-            else
-            {
-                buffer[n] = '\0';
-                std::cout << "Client Say@ \n" << buffer;
-            }
-        }
-    }
+    // void work(int sockfd)
+    // {
+    //     while (true)
+    //     {
+    //         char buffer[1024];
+    //         int n = recv(sockfd, buffer, sizeof(buffer) - 1, 0);
+    //         if (n <= 0)
+    //         {
+    //             close(sockfd);
+    //             return;
+    //         }
+    //         else
+    //         {
+    //             buffer[n] = '\0';
+    //             std::cout << "Client Say@ \n" << buffer;
+    //         }
+    //     }
+    // }
     ~Server(){}
 
 private:
