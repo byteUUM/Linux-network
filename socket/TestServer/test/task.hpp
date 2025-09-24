@@ -36,12 +36,22 @@ public:
             _http.Deserilize(_recvBuffer);
             // 业务分发处理（本质填_http._rsp成员）
             // ......
-            // _http.setVersion("HTTP/1.1");
+            
+            // if(_http._req._uri == errofile) _http.setCode(404);
+            // else _http.setCode(200);
+
             _http.setVersion("HTTP/1.1");
-            _http.setText();
-            if(_http._req._uri == errofile) _http.setCode(404);
+            string file = _http.setText();
+            if(file.empty()) 
+            {
+                _http.setHeader("Location", "/404.html");
+                _http.setCode(302);
+            }
+            //else if......
             else _http.setCode(200);
-            _http.setHeader("Content-Length",to_string(_http._rsp._text.size()));
+            _http.setHeader("Content-Length", _http.UriSuffix(file));
+            _http.setHeader("Content-Type",to_string(_http._rsp._text.size()));
+            
             // 封包
             string out = _http.Serilize();
             _sendBuffer += out;

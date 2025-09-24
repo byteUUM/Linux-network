@@ -79,7 +79,25 @@ public:
         out += _rsp._text;
         return out;
     }
-    void setText()
+    std::string UriSuffix(std::string &targetfile)
+    {
+        int pos = targetfile.rfind(".");
+        if (pos == string::npos)
+            return "text/html";
+        string str = targetfile.substr(pos);
+        if (str == ".html" || str == ".htm")
+            return "text/html";
+        else if (str == ".txt")
+            return ".txt";
+        else if (str == ".png")
+            return "image/png";
+        else if (str == ".jpg" || str == ".jpeg")
+            return "image/jpeg";
+        else
+            //......
+            return "";
+    }
+    string setText()
     {
         string file;
         if (_req._uri == "/")
@@ -89,13 +107,15 @@ public:
 
         // 检查uri文件是否存在
         ifstream in(file);
+        // if (!in.is_open())
+        // {
+        //     file = webroot + '/' + errofile;
+        //     _req._uri = errofile;
+        //     ifstream in(file);
+        //     if(!in.is_open()) return "";
+        // }
         if (!in.is_open())
-        {
-            file = webroot + '/' + errofile;
-            _req._uri = errofile;
-            ifstream in(file);
-            if(!in.is_open()) return;
-        }
+            return "";
         // 将文件内容写入响应正文
         in.seekg(0, in.end);
         int size = in.tellg();
@@ -103,6 +123,7 @@ public:
         _rsp._text.resize(size);
         in.read((char *)(_rsp._text.c_str()), size);
         in.close();
+        return file;
     }
     void setVersion(string ver = "HTTP/1.1")
     {
@@ -111,10 +132,25 @@ public:
     void setCode(int code)
     {
         _rsp._state_code = code;
-        if(code == 200)
+        switch (code)
+        {
+        case 200:
             _rsp._state = "Success";
-        else
+            break;
+        case 404:
             _rsp._state = "Not Found";
+            break;
+        // 永久重定向
+        case 301:
+            _rsp._state = "Moved Permanently";
+        // 临时重定向
+        case 302:
+            _rsp._state = "See Other";
+        //......
+        default:
+            _rsp._state = "None";
+            break;
+        }
     }
     void setHeader(string key, string val)
     {
