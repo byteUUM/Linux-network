@@ -1,0 +1,184 @@
+---
+output:
+  word_document: default
+  html_document: default
+---
+```{r}
+# 定义密度函数
+p <- function(x) 0.5 + x
+
+# 1. 逆变换法
+inverse_transform <- function(n) {
+  # 计算分布函数 F(x) = ∫(0.5 + t)dt from 0 to x = 0.5x + 0.5x^2
+  # 解方程 u = 0.5x + 0.5x^2，即 x^2 + x - 2u = 0
+  # 解得 x = [-1 + sqrt(1 + 8u)]/2
+  u <- runif(n)
+  (-1 + sqrt(1 + 8 * u)) / 2
+}
+
+# 2. 舍选法（使用均匀分布作为建议分布）
+rejection_method <- function(n) {
+  results <- numeric(n)
+  count <- 0
+  max_p <- p(1)  # 在[0,1]区间上，x=1时密度最大
+  
+  while (count < n) {
+    x <- runif(1)
+    u <- runif(1)
+    
+    # 接受概率为 p(x)/(M * g(x)) = p(x)/(max_p * 1)
+    if (u <= p(x) / max_p) {
+      count <- count + 1
+      results[count] <- x
+    }
+  }
+  return(results)
+}
+
+# 3. 复合法
+# 将密度分解为：p(x) = 0.5 * 1 + 1 * x = 0.5 * f1(x) + 1 * f2(x)
+# 其中 f1(x) = 1 (均匀分布), f2(x) = x (需要归一化)
+composite_method <- function(n) {
+  results <- numeric(n)
+  
+  for (i in 1:n) {
+    # 选择分布分量
+    u1 <- runif(1)
+    if (u1 < 0.5 / 1.5) {  # 0.5/(0.5+1) = 1/3
+      # 从均匀分布抽样
+      results[i] <- runif(1)
+    } else {
+      # 从f2(x)=2x分布抽样（归一化后）
+      results[i] <- sqrt(runif(1))  # 逆变换法生成密度为2x的随机数
+    }
+  }
+  return(results)
+}
+
+# 测试三种方法
+set.seed(123)
+n <- 10000
+
+# 生成随机数
+cat("生成", n, "个随机数...\n")
+
+# 逆变换法
+cat("逆变换法...")
+time1 <- system.time({ samples1 <- inverse_transform(n) })[3]
+
+# 舍选法  
+cat("舍选法...")
+time2 <- system.time({ samples2 <- rejection_method(n) })[3]
+
+# 复合法
+cat("复合法...")
+time3 <- system.time({ samples3 <- composite_method(n) })[3]
+
+# 比较效率
+cat("\n=== 效率比较 ===\n")
+cat("逆变换法时间:", time1, "秒\n")
+cat("舍选法时间:", time2, "秒\n") 
+cat("复合法时间:", time3, "秒\n")
+
+# 验证分布正确性（可选）
+cat("\n=== 分布验证 ===\n")
+cat("逆变换法均值:", mean(samples1), "理论均值:", 7/12, "\n")
+cat("舍选法均值:", mean(samples2), "理论均值:", 7/12, "\n")
+cat("复合法均值:", mean(samples3), "理论均值:", 7/12, "\n")
+
+# 绘制密度曲线比较
+hist(samples1, breaks=50, freq=FALSE, col=rgb(1,0,0,0.5), 
+     main="三种方法生成的随机数分布", xlab="x")
+hist(samples2, breaks=50, freq=FALSE, col=rgb(0,1,0,0.5), add=TRUE)
+hist(samples3, breaks=50, freq=FALSE, col=rgb(0,0,1,0.5), add=TRUE)
+curve(0.5 + x, add=TRUE, lwd=2, col="black")
+legend("topleft", legend=c("逆变换法", "舍选法", "复合法", "理论密度"),
+       fill=c(rgb(1,0,0,0.5), rgb(0,1,0,0.5), rgb(0,0,1,0.5), "black"))
+
+##第2题
+# 方法1：复合抽样法（题目要求）
+rcomp <- function(n) {
+  results <- numeric(n)
+  for(i in 1:n) {
+    U1 <- runif(1)
+    U2 <- runif(1)
+    if(U1 < 0.75) {
+      results[i] <- ceiling(5 * U2) + 5
+    } else {
+      results[i] <- ceiling(5 * U2)
+    }
+  }
+  return(results)
+}
+
+# 生成1000个随机数测试
+set.seed(123)
+x <- rcomp(1000)
+
+# 验证分布
+table(x) / 1000
+
+
+##第3题
+# 参数
+a <- 0.5
+n <- 10000
+
+# 复合法抽样
+u1 <- runif(n)
+u2 <- runif(n)
+u3 <- runif(n)
+
+x <- ifelse(u1 < a, u2, sqrt(u3))
+
+# 绘制直方图与理论密度对比
+hist(x, breaks = 50, freq = FALSE, main = "梯形密度 p1(x) 的抽样")
+curve(0.5 + 2*(1-0.5)*x, 0, 1, add = TRUE, col = "red", lwd = 2)
+legend("topleft", legend = "理论 p1(x)", col = "red", lwd = 2)
+
+##第4题
+# 生成多项分布随机数的函数
+generate_multinomial <- function(n, p) {
+  r <- length(p)
+  x <- numeric(r)  # 初始化计数向量
+  remaining_n <- n
+  remaining_p <- p
+  
+  for (j in 1:(r-1)) {
+    # 当前类别的成功概率
+    current_p <- remaining_p[1] / sum(remaining_p)
+    # 从二项分布生成当前类别的计数
+    x[j] <- rbinom(1, size = remaining_n, prob = current_p)
+    # 更新剩余试验次数和概率
+    remaining_n <- remaining_n - x[j]
+    remaining_p <- remaining_p[-1]
+  }
+  
+  # 最后一个类别直接等于剩余的试验次数
+  x[r] <- remaining_n
+  
+  return(x)
+}
+
+# 示例使用
+set.seed(123)  # 设置随机种子以便重现结果
+
+# 参数设置
+n <- 100  # 试验次数
+p <- c(0.2, 0.3, 0.1, 0.4)  # 各类别的概率，总和应为1
+
+# 生成一个多项分布随机向量
+result <- generate_multinomial(n, p)
+print(result)
+
+# 验证总和等于n
+print(paste("总和验证:", sum(result) == n))
+
+# 生成多个样本
+num_samples <- 5
+samples <- t(replicate(num_samples, generate_multinomial(n, p)))
+colnames(samples) <- paste0("X", 1:length(p))
+print("多个样本:")
+print(samples)
+```
+

@@ -1,0 +1,87 @@
+---
+output:
+  word_document: default
+  html_document: default
+---
+```{r}
+# 1. 四种方法估计π
+set.seed(123)
+n <- 10000
+
+# 随机投点法
+x1 <- runif(n); y1 <- runif(n)
+pi1 <- 4 * mean(x1^2 + y1^2 <= 1)
+
+# 条件期望法  
+x2 <- runif(n)
+pi2 <- 4 * mean(sqrt(1 - x2^2))
+
+# 对立变量法
+u <- runif(n/2)
+pi3 <- 2 * mean(sqrt(1 - u^2) + sqrt(1 - (1-u)^2))
+
+# 控制变量法
+u4 <- runif(n); f <- 4*sqrt(1-u4^2)
+c <- -cov(f, u4)/var(u4)
+pi4 <- mean(f) + c*(mean(u4)-0.5)
+
+cat("真实π:", pi, "\n")
+cat("随机投点:", round(pi1,4), "\n")
+cat("条件期望:", round(pi2,4), "\n") 
+cat("对立变量:", round(pi3,4), "\n")
+cat("控制变量:", round(pi4,4), "\n\n")
+
+# 2. 最小样本量计算
+z <- 1.96
+eps <- c(0.1, 0.01, 0.001)
+
+# 控制变量法方差
+u <- runif(10000); f <- 4*sqrt(1-u^2)
+c <- -cov(f,u)/var(u)
+var_control <- var(f + c*(u-0.5))
+
+# 对立变量法方差
+u <- runif(5000)
+var_anti <- var(4*sqrt(1-u^2) + 4*sqrt(1-(1-u)^2))/2
+
+n_control <- ceiling(z^2 * var_control / eps^2)
+n_anti <- ceiling(z^2 * var_anti / eps^2)
+
+cat("控制变量法样本量:", n_control, "\n")
+cat("对立变量法样本量:", n_anti, "\n\n")
+
+# 3. 置信区间比较
+compare_ci <- function(n=1000, reps=500){
+  z <- 1.96
+  control_cov <- anti_cov <- 0
+  control_len <- anti_len <- numeric(reps)
+  
+  for(i in 1:reps){
+    # 控制变量法
+    u <- runif(n); f <- 4*sqrt(1-u^2)
+    c <- -cov(f,u)/var(u)
+    est1 <- mean(f) + c*(mean(u)-0.5)
+    se1 <- sd(f + c*(u-0.5))/sqrt(n)
+    control_cov <- control_cov + (pi > est1-z*se1 & pi < est1+z*se1)
+    control_len[i] <- 2*z*se1
+    
+    # 对立变量法
+    u <- runif(n/2)
+    est2 <- 2*mean(sqrt(1-u^2) + sqrt(1-(1-u)^2))
+    se2 <- sd(c(4*sqrt(1-u^2), 4*sqrt(1-(1-u)^2)))/sqrt(n)
+    anti_cov <- anti_cov + (pi > est2-z*se2 & pi < est2+z*se2)
+    anti_len[i] <- 2*z*se2
+  }
+  
+  data.frame(
+    Method = c("Control", "Antithetic"),
+    Coverage = c(control_cov/reps, anti_cov/reps),
+    Avg_Length = c(mean(control_len), mean(anti_len)),
+    SD_Length = c(sd(control_len), sd(anti_len))
+  )
+}
+
+cat("置信区间比较:\n")
+print(compare_ci(1000, 200))
+```
+
